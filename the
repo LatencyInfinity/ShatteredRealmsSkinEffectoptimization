@@ -1,0 +1,2611 @@
+
+
+print("ShatteredRealm Skin - Loaded")
+
+
+--//========================================================
+--// MULTI-WEAPON CYAN FX
+--// FULL VERSION - INVISIBLE STRAIGHT TRAIL + ZIGZAG LIGHTNING
+--//
+--// WEAPON SKIN:
+--// 95998109802460
+--// Original cyan colors preserved.
+--//
+--// MUZZLE FLASH:
+--// 92328210207392
+--// Blue, separate from binary.
+--//
+--// BINARY:
+--// Dark green / black / white / occasional rainbow RGB.
+--// Smaller burst radius, larger digits.
+--//
+--// BULLET:
+--// Straight trail invisible.
+--// Lightning remains visible.
+--// Original endpoint tracking and sparks preserved.
+--//========================================================
+
+--// SERVICES
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
+
+local LocalPlayer = Players.LocalPlayer
+
+--// WEAPON CONFIGURATION
+
+local WEAPON_CONFIG = {
+    ["Desert Eagle"] = {
+        Parts = {"Base", "Base1", "Bolt"},
+        Grip = "GripPart",
+    },
+
+    ["Cobra"] = {
+        Parts = {"Bolt", "IronSights", "Main", "Rod", "Hammer"},
+        Grip = "Grip",
+    },
+
+    ["Python"] = {
+        Parts = {
+            "BarrelPart", "Body", "Cylinder_Stop", "Hammer",
+            "Sight", "Sight2", "Slot_Ball", "Slot",
+            "Cylinder", "BoltCylinder", "HandlePart"
+        },
+        Grip = "Grip",
+    },
+
+    ["MAC-10"] = {
+        Parts = {"Base", "Upper", "Stock"},
+        Grip = "GripPart",
+    },
+
+    ["USP"] = {
+        Parts = {"Bolt", "RearSight", "FrontSight"},
+        Grip = "Grip",
+    },
+
+    ["AK74"] = {
+        Parts = {
+            "ReceiverParts", "Receiver", "Rear Sight",
+            "DustCover", "BarrelPart"
+        },
+        Grip = "Grip",
+    },
+
+    ["M14"] = {
+        Parts = {
+            "Base1"
+        },
+        Grip = "Grip",
+    },
+
+    ["SCAR-H"] = {
+        Parts = {
+            "CheekRest", "Lower", "Receiver",
+            "Stock1", "Stock2", "StockBase"
+        },
+        Grip = "Grip",
+    },
+
+    ["M4A1"] = {
+        Parts = {
+            "Buffer", "FrontSight", "CarryHandle", "RearSight",
+            "Handle", "Receiver", "Upper Receiver"
+        },
+        Grip = "Grip",
+    },
+
+    ["Classic M1911"] = {
+        Parts = {
+            "Bolt", "Frame"
+        },
+        Grip = "Grip",
+    },
+
+    ["AS VAL"] = {
+        Parts = {
+            "Base", "Stock", "Reciever", "SilencerPart"
+        },
+        Grip = "Grip",
+    },
+
+    ["UZI"] = {
+        Parts = {
+            "Base"
+        },
+        Grip = "Grip",
+    },
+
+    ["Glock 17"] = {
+        Parts = {
+            "Main", "Bolt"
+        },
+        Grip = "Grip",
+    },
+
+    ["AUG A3"] = {
+        Parts = {
+            "Body"
+        },
+        Grip = "Grip",
+    },
+
+    ["QBZ-95"] = {
+        Parts = {
+            "CarryHandlePart", "Furniture", "GripPart"
+        },
+        Grip = "Grip",
+    },
+
+    ["SVD Dragunov"] = {
+        Parts = {
+            "ReceiverMain", "ReceiverParts", "DustCover",
+            "TriggerGuard", "BarrelPart"
+        },
+        Grip = "Grip",
+    },
+}
+
+--// MASTER SETTINGS
+
+local SCRIPT_ENABLED = true
+local HELD_WEAPON_SCAN_INTERVAL = 0.15
+
+--// ORIGINAL WEAPON SKIN SETTINGS
+
+local TEXTURE_ID = "rbxassetid://80975086212617"
+
+local TEXTURE_TILE_U = 0.8
+local TEXTURE_TILE_V = 0.8
+
+local MOVE_SPEED = -0.0018
+local TEXTURE_OFFSET_LIMIT = 7
+
+local WAVE_AMPLITUDE = 0.25
+local WAVE_SPEED = 0.7
+
+local TEXTURE_TRANSPARENCY = 0
+
+local TEXTURE_COLOR_A = Color3.fromRGB(155, 155, 155)
+local TEXTURE_COLOR_B = Color3.fromRGB(210, 210, 210)
+
+local TEXTURE_PULSE_DURATION = 10
+
+local SHINY = -20
+local SPECULAR = 1
+
+local TEXTURE_OBJECT_NAME = "MultiWeaponShatteredRealmTexture"
+
+--// GRIP TRAIL
+
+local GRIP_TRAIL_ENABLED = true
+
+local GRIP_TRAIL_LIFETIME = 0.24
+
+local GRIP_WIDTH_START = 0.02
+local GRIP_WIDTH_END = 0.005
+
+local GRIP_ATTACHMENT_DISTANCE = 0.35
+
+--// BULLET SETTINGS
+
+local BULLET_TRAIL_ENABLED = true
+
+local BULLET_LIFETIME_MULTIPLIER = 1.5
+
+local BULLET_WIDTH_START = 0.3
+local BULLET_WIDTH_END = 0.006
+
+local BULLET_STOP_THRESHOLD = 0.015
+local BULLET_STOP_THRESHOLD_SQUARED =
+    BULLET_STOP_THRESHOLD * BULLET_STOP_THRESHOLD
+local BULLET_STOP_CONFIRM_TIME = 0.12
+
+local BULLET_FADE_TIME = 1
+
+local BULLET_SCAN_INTERVAL = 0.05
+
+local BULLET_SETUP_RETRY_TIME = 0.85
+local BULLET_SETUP_RETRY_INTERVAL = 0.025
+
+local BULLET_TRAIL_AXIS = "X"
+
+--// STRAIGHT TRAIL VISIBILITY
+
+local STRAIGHT_TRAIL_VISIBLE = false
+
+--// LIGHTNING SETTINGS
+
+local LIGHTNING_ENABLED = true
+
+local LIGHTNING_LIFETIME = 0.22
+local LIGHTNING_WIDTH = 0.10
+
+local LIGHTNING_SEGMENTS = 4
+
+local LIGHTNING_SIDE_AMPLITUDE = 0.42
+local LIGHTNING_UP_AMPLITUDE = 0.38
+
+local LIGHTNING_FREQUENCY = 2.4
+
+local LIGHTNING_UPDATE_INTERVAL = 0.035
+
+local LIGHTNING_COLOR_A = Color3.fromRGB(255, 255, 255)
+local LIGHTNING_COLOR_B = Color3.fromRGB(65, 65, 65)
+
+--// MUZZLE FLASH
+
+local MUZZLE_FLASH_ENABLED = true
+
+local MUZZLE_FLASH_TEXTURE = "rbxassetid://87908599783495"
+
+local MUZZLE_FLASH_COUNT = 13
+
+local MUZZLE_FLASH_LIFETIME = 0.2
+
+local MUZZLE_FLASH_COLOR = ColorSequence.new({
+    ColorSequenceKeypoint.new(
+        0,
+        Color3.fromRGB(100, 100, 100)
+    ),
+
+    ColorSequenceKeypoint.new(
+        0.35,
+        Color3.fromRGB(45, 45, 45)
+    ),
+
+    ColorSequenceKeypoint.new(
+        1,
+        Color3.fromRGB(0, 0, 0)
+    ),
+})
+
+--// BINARY BURST
+
+local BINARY_ENABLED = true
+
+local BINARY_COUNT = 12
+
+local BINARY_BURST_TIME = 0.075
+local BINARY_SLOW_TIME = 0.95
+local BINARY_FADE_TIME = 0.7
+
+local BINARY_START_SPEED = 22
+
+-- Smaller burst bubble, larger digits.
+local BINARY_SLOW_DISTANCE = 1.5
+local BINARY_LABEL_SIZE = 15
+
+local BINARY_SPREAD = 0.5
+
+local BINARY_COLOR_DARK = Color3.fromRGB(65, 65, 65)
+local BINARY_COLOR_BLACK = Color3.fromRGB(145, 145, 145)
+local BINARY_COLOR_WHITE = Color3.fromRGB(225, 225, 225)
+
+--// ENDPOINT SPARKS
+
+local ENDPOINT_SPARK_ENABLED = true
+
+local ENDPOINT_SPARK_TEXTURE =
+    "rbxasset://textures/particles/sparkles_main.dds"
+
+local ENDPOINT_SPARK_COUNT = 20
+
+local ENDPOINT_SPARK_LIFETIME =
+    NumberRange.new(0.35, 0.55)
+
+local ENDPOINT_SPARK_SPEED =
+    NumberRange.new(8, 13)
+
+local ENDPOINT_SPARK_SIZE = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.18),
+    NumberSequenceKeypoint.new(0.3, 0.13),
+    NumberSequenceKeypoint.new(1, 0),
+})
+
+local ENDPOINT_SPARK_COLOR = ColorSequence.new({
+    ColorSequenceKeypoint.new(
+        0,
+        Color3.fromRGB(255, 255, 255)
+    ),
+
+    ColorSequenceKeypoint.new(
+        0.35,
+        Color3.fromRGB(225, 225, 225)
+    ),
+
+    ColorSequenceKeypoint.new(
+        1,
+        Color3.fromRGB(185, 185, 185)
+    ),
+})
+
+--// BULLET LIGHT
+
+local BULLET_LIGHT_ENABLED = true
+
+local BULLET_LIGHT_COLOR =
+    Color3.fromRGB(235, 235, 235)
+
+local BULLET_LIGHT_BRIGHTNESS = 1.7
+local BULLET_LIGHT_RANGE = 5
+
+--// COLORS
+
+local CYAN = Color3.fromRGB(255, 255, 255)
+local WHITE = Color3.fromRGB(85, 85, 85)
+
+--// FOLDERS
+
+local ITEMS_FOLDER = Workspace:WaitForChild("Items")
+local DEBRIS_FOLDER = Workspace:WaitForChild("Debris")
+
+local endpointFolder = Instance.new("Folder")
+
+endpointFolder.Name = "MultiWeaponTrailEndpointsShatteredRealms"
+endpointFolder.Parent = Workspace
+
+--// STATE
+
+local activeParts = {}
+local activeGuns = {}
+
+local activeBullets = {}
+local pendingBullets = {}
+
+local connections = {}
+
+local currentHeldWeapon = nil
+local myHeldWhitelistWeapon = false
+
+local textureOffset = 0
+local animationClock = 0
+
+local itemScanClock = 0
+local bulletScanClock = 0
+local heldWeaponScanClock = 0
+
+local toggleGeneration = 0
+local shuttingDown = false
+
+--// UTILITIES
+
+local function debugPrint(...)
+    print("[Multi Weapon FX]", ...)
+end
+
+local function debugWarn(...)
+    warn("[Multi Weapon FX]", ...)
+end
+
+local function disconnect(connection)
+    if connection then
+        pcall(function()
+            connection:Disconnect()
+        end)
+    end
+end
+
+local function isAlive(instance)
+    return instance ~= nil and instance.Parent ~= nil
+end
+
+local function isInDebris(instance)
+    return instance ~= nil
+        and instance:IsDescendantOf(DEBRIS_FOLDER)
+end
+
+local function isSupportedGun(instance)
+    return instance
+        and instance:IsA("Model")
+        and WEAPON_CONFIG[instance.Name] ~= nil
+end
+
+--// HOLSTER DETECTION
+
+local function hasHolsterWeld(weapon)
+    local partsFolder = weapon:FindFirstChild("Parts")
+
+    if not partsFolder then
+        return false
+    end
+
+    for _, gripName in ipairs(HOLSTER_GRIP_NAMES) do
+        local grip = partsFolder:FindFirstChild(gripName, true)
+
+        if grip then
+            for _, descendant in ipairs(grip:GetDescendants()) do
+                if descendant.Name == "Holster" then
+                    return true
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+--// HELD WEAPON DETECTION
+
+local function refreshHeldWeaponState()
+    local previousState = myHeldWhitelistWeapon
+    local previousWeapon = currentHeldWeapon
+
+    local newestWeapon = nil
+    local newestTimestamp = -math.huge
+
+    for _, weapon in ipairs(ITEMS_FOLDER:GetDescendants()) do
+        if weapon:IsA("Model")
+            and weapon:GetAttribute("Held") == LocalPlayer.Name
+            and not hasHolsterWeld(weapon) then
+
+            local updated =
+                weapon:GetAttribute("LastUpdated")
+                or weapon:GetAttribute("UpdatedAt")
+                or weapon:GetAttribute("Timestamp")
+                or 0
+
+            if typeof(updated) == "number"
+                and updated >= newestTimestamp then
+
+                newestTimestamp = updated
+                newestWeapon = weapon
+            end
+        end
+    end
+
+    currentHeldWeapon = newestWeapon
+
+    myHeldWhitelistWeapon =
+        newestWeapon ~= nil
+        and WEAPON_CONFIG[newestWeapon.Name] ~= nil
+
+    if previousWeapon ~= currentHeldWeapon
+        or previousState ~= myHeldWhitelistWeapon then
+
+        if newestWeapon then
+            debugPrint(
+                "Active weapon:",
+                newestWeapon.Name,
+                "| Whitelisted:",
+                myHeldWhitelistWeapon
+            )
+        else
+            debugPrint("No active held weapon.")
+        end
+    end
+
+    return myHeldWhitelistWeapon
+end
+
+--// BULLET OWNERSHIP
+
+local function isMyBullet(bullet)
+    if not bullet then
+        return false
+    end
+
+    for _, value in pairs(bullet:GetAttributes()) do
+        if value == LocalPlayer.Name then
+            return true
+        end
+    end
+
+    return false
+end
+
+--// BULLET ELIGIBILITY
+
+local function isBulletEligible(bullet)
+    if not SCRIPT_ENABLED
+        or not BULLET_TRAIL_ENABLED
+        or shuttingDown then
+        return false
+    end
+
+    if not bullet or not bullet:IsA("BasePart") then
+        return false
+    end
+
+    if bullet.Name ~= "Bullet" or not isInDebris(bullet) then
+        return false
+    end
+
+    if not myHeldWhitelistWeapon then
+        return false
+    end
+
+    return isMyBullet(bullet)
+end
+
+--// TEXTURE FACES
+
+local TEXTURE_FACES = {
+    Enum.NormalId.Front,
+    Enum.NormalId.Back,
+    Enum.NormalId.Left,
+    Enum.NormalId.Right,
+    Enum.NormalId.Top,
+    Enum.NormalId.Bottom,
+}
+
+-- Reused lookup lists: avoid rebuilding these tables during repeated scans.
+local HOLSTER_GRIP_NAMES = {"Grip", "GripPart"}
+local GRIP_TRAIL_OBJECT_NAMES = {
+    "MultiWeaponGripTrail",
+    "MultiWeaponGripAttachment0",
+    "MultiWeaponGripAttachment1",
+}
+local BULLET_ATTACHMENT_PRIORITY = {
+    Bullet = 1,
+    Muzzle = 2,
+    MuzzleAttachment = 3,
+    Attachment = 4,
+    BulletAttachment = 5,
+}
+
+--// REMOVE OLD TEXTURES
+
+local function removeOldOurTextures(part)
+    if not part then
+        return
+    end
+
+    for _, child in ipairs(part:GetChildren()) do
+        if child:IsA("Texture")
+            and child.Name == TEXTURE_OBJECT_NAME then
+
+            child:Destroy()
+        end
+    end
+end
+
+--// CREATE ORIGINAL WEAPON TEXTURES
+
+local function createTextures(part)
+    if not SCRIPT_ENABLED
+        or not myHeldWhitelistWeapon then
+        return false
+    end
+
+    if not part or not part:IsA("BasePart") then
+        return false
+    end
+
+    if activeParts[part] then
+        return true
+    end
+
+    removeOldOurTextures(part)
+
+    local data = {
+        Textures = {},
+    }
+
+    for _, face in ipairs(TEXTURE_FACES) do
+        local texture = Instance.new("Texture")
+
+        texture.Name = TEXTURE_OBJECT_NAME
+
+        texture.Texture = TEXTURE_ID
+
+        texture.Face = face
+
+        texture.StudsPerTileU = TEXTURE_TILE_U
+        texture.StudsPerTileV = TEXTURE_TILE_V
+
+        texture.OffsetStudsU = textureOffset
+        texture.OffsetStudsV = 0
+
+        texture.Transparency = TEXTURE_TRANSPARENCY
+
+        texture.Color3 = TEXTURE_COLOR_A
+
+        pcall(function()
+            texture.Shiny = SHINY
+            texture.Specular = SPECULAR
+        end)
+
+        texture.Parent = part
+
+        table.insert(data.Textures, texture)
+    end
+
+    activeParts[part] = data
+
+    return true
+end
+
+--// REMOVE TEXTURES
+
+local function removeTextures(part)
+    if not part then
+        return
+    end
+
+    local data = activeParts[part]
+
+    if data then
+        for _, texture in ipairs(data.Textures) do
+            if isAlive(texture) then
+                texture:Destroy()
+            end
+        end
+
+        activeParts[part] = nil
+    end
+
+    removeOldOurTextures(part)
+end
+
+--// GRIP TRAIL CLEANUP
+
+local function removeGripTrail(grip)
+    if not grip then
+        return
+    end
+
+    for _, name in ipairs(GRIP_TRAIL_OBJECT_NAMES) do
+        local object = grip:FindFirstChild(name)
+
+        if object then
+            object:Destroy()
+        end
+    end
+end
+
+--// GRIP TRAIL VALIDATION
+
+local function hasWorkingGripTrail(grip)
+    if not grip or not grip:IsA("BasePart") then
+        return false
+    end
+
+    local trail = grip:FindFirstChild("MultiWeaponGripTrail")
+
+    local attachment0 =
+        grip:FindFirstChild("MultiWeaponGripAttachment0")
+
+    local attachment1 =
+        grip:FindFirstChild("MultiWeaponGripAttachment1")
+
+    return trail ~= nil
+        and trail:IsA("Trail")
+        and attachment0 ~= nil
+        and attachment0:IsA("Attachment")
+        and attachment1 ~= nil
+        and attachment1:IsA("Attachment")
+        and trail.Attachment0 == attachment0
+        and trail.Attachment1 == attachment1
+end
+
+--// CREATE GRIP TRAIL
+
+local function createGripTrail(grip)
+    if not SCRIPT_ENABLED
+        or not myHeldWhitelistWeapon
+        or not GRIP_TRAIL_ENABLED then
+        return false
+    end
+
+    if not grip or not grip:IsA("BasePart") then
+        return false
+    end
+
+    if hasWorkingGripTrail(grip) then
+        local existing = grip:FindFirstChild("MultiWeaponGripTrail")
+        existing.Enabled = true
+        return true
+    end
+
+    removeGripTrail(grip)
+
+    local attachment0 = Instance.new("Attachment")
+
+    attachment0.Name = "MultiWeaponGripAttachment0"
+
+    attachment0.Position = Vector3.new(
+        0,
+        0,
+        -GRIP_ATTACHMENT_DISTANCE * grip.Size.Z
+    )
+
+    attachment0.Parent = grip
+
+    local attachment1 = Instance.new("Attachment")
+
+    attachment1.Name = "MultiWeaponGripAttachment1"
+
+    attachment1.Position = Vector3.new(
+        0,
+        0,
+        GRIP_ATTACHMENT_DISTANCE * grip.Size.Z
+    )
+
+    attachment1.Parent = grip
+
+    local trail = Instance.new("Trail")
+
+    trail.Name = "MultiWeaponGripTrail"
+
+    trail.Attachment0 = attachment0
+    trail.Attachment1 = attachment1
+
+    trail.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, WHITE),
+        ColorSequenceKeypoint.new(0.35, CYAN),
+        ColorSequenceKeypoint.new(1, CYAN),
+    })
+
+    trail.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+
+    trail.Lifetime = GRIP_TRAIL_LIFETIME
+
+    trail.WidthScale = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, GRIP_WIDTH_START),
+        NumberSequenceKeypoint.new(1, GRIP_WIDTH_END),
+    })
+
+    trail.LightEmission = 1
+    trail.LightInfluence = 0
+    trail.FaceCamera = true
+    trail.Enabled = true
+
+    trail.Parent = grip
+
+    return true
+end
+
+--// FIND WEAPON TRAIL PART
+
+local FALLBACK_PART_NAMES = {
+    "GripPart",
+    "Grip",
+    "Handle",
+    "HandlePart",
+    "Base",
+    "Main",
+    "Body",
+    "Receiver",
+    "ReceiverMain",
+    "ReceiverParts",
+    "BarrelPart",
+    "Upper",
+}
+
+local function findWeaponTrailPart(gun, configuredGrip)
+    if configuredGrip then
+        local grip = gun:FindFirstChild(configuredGrip, true)
+
+        if grip and grip:IsA("BasePart") then
+            return grip
+        end
+    end
+
+    if gun.PrimaryPart and gun.PrimaryPart:IsA("BasePart") then
+        return gun.PrimaryPart
+    end
+
+    local descendants = gun:GetDescendants()
+    local firstBasePart = nil
+    local preferredParts = {}
+
+    for _, descendant in ipairs(descendants) do
+        if descendant:IsA("BasePart") then
+            if not firstBasePart then
+                firstBasePart = descendant
+            end
+
+            if not preferredParts[descendant.Name] then
+                preferredParts[descendant.Name] = descendant
+            end
+        end
+    end
+
+    for _, preferredName in ipairs(FALLBACK_PART_NAMES) do
+        local candidate = preferredParts[preferredName]
+        if candidate then
+            return candidate
+        end
+    end
+
+    return firstBasePart
+end
+
+--// ENSURE GRIP TRAIL
+
+local function ensureWeaponGripTrail(gun, data, config)
+    if not GRIP_TRAIL_ENABLED
+        or not SCRIPT_ENABLED
+        or not myHeldWhitelistWeapon
+        or gun ~= currentHeldWeapon then
+        return
+    end
+
+    local trailPart = findWeaponTrailPart(gun, config.Grip)
+
+    if not trailPart then
+        if not data.GripMissingReported then
+            data.GripMissingReported = true
+            debugWarn("No grip part found:", gun.Name)
+        end
+
+        return
+    end
+
+    if data.Grip ~= trailPart then
+        if data.Grip then
+            removeGripTrail(data.Grip)
+        end
+
+        data.Grip = trailPart
+    end
+
+    if not hasWorkingGripTrail(trailPart) then
+        createGripTrail(trailPart)
+    end
+end
+
+--// PROCESS WEAPON
+
+local function processGun(gun)
+    if not SCRIPT_ENABLED
+        or not myHeldWhitelistWeapon
+        or gun ~= currentHeldWeapon
+        or not isSupportedGun(gun) then
+        return
+    end
+
+    if gun:GetAttribute("Held") ~= LocalPlayer.Name
+        or hasHolsterWeld(gun) then
+        return
+    end
+
+    local config = WEAPON_CONFIG[gun.Name]
+    local data = activeGuns[gun]
+
+    if not data then
+        data = {
+            Parts = {},
+            Grip = nil,
+            MissingReported = {},
+            GripMissingReported = false,
+        }
+
+        activeGuns[gun] = data
+    end
+
+    local wantedParts = {}
+
+    for _, partName in ipairs(config.Parts) do
+        wantedParts[partName] = true
+    end
+
+    local foundNames = {}
+
+    for _, descendant in ipairs(gun:GetDescendants()) do
+        if descendant:IsA("BasePart")
+            and wantedParts[descendant.Name] then
+
+            foundNames[descendant.Name] = true
+
+            if not data.Parts[descendant] then
+                if createTextures(descendant) then
+                    data.Parts[descendant] = true
+                end
+            end
+        end
+    end
+
+    for partName in pairs(wantedParts) do
+        if not foundNames[partName]
+            and not data.MissingReported[partName] then
+
+            data.MissingReported[partName] = true
+
+            debugWarn(
+                "Configured part not found:",
+                gun.Name,
+                partName
+            )
+        end
+    end
+
+    ensureWeaponGripTrail(gun, data, config)
+end
+
+--// REMOVE WEAPON
+
+local function removeGun(gun)
+    local data = activeGuns[gun]
+
+    if not data then
+        return
+    end
+
+    for part in pairs(data.Parts) do
+        removeTextures(part)
+    end
+
+    if data.Grip then
+        removeGripTrail(data.Grip)
+    end
+
+    activeGuns[gun] = nil
+end
+
+--// SCAN ITEMS
+
+local function scanItems()
+    if not SCRIPT_ENABLED then
+        return
+    end
+
+    local found = {}
+
+    if myHeldWhitelistWeapon
+        and currentHeldWeapon
+        and isAlive(currentHeldWeapon) then
+
+        found[currentHeldWeapon] = true
+
+        processGun(currentHeldWeapon)
+    end
+
+    for gun in pairs(activeGuns) do
+        if not found[gun] or not isAlive(gun) then
+            removeGun(gun)
+        end
+    end
+end
+
+--// FIND BULLET ATTACHMENT
+
+local function findBulletAttachment(bullet)
+    if not bullet then
+        return nil
+    end
+
+    local bestAttachment = nil
+    local bestPriority = math.huge
+    local firstAttachment = nil
+
+    for _, descendant in ipairs(bullet:GetDescendants()) do
+        if descendant:IsA("Attachment") then
+            if not firstAttachment then
+                firstAttachment = descendant
+            end
+
+            local priority = BULLET_ATTACHMENT_PRIORITY[descendant.Name]
+            if priority and priority < bestPriority then
+                bestPriority = priority
+                bestAttachment = descendant
+
+                if priority == 1 then
+                    break
+                end
+            end
+        end
+    end
+
+    return bestAttachment or firstAttachment
+end
+
+local function getBulletEmissionCFrame(bullet)
+    local attachment = findBulletAttachment(bullet)
+
+    if attachment then
+        return attachment.WorldCFrame
+    end
+
+    return bullet.CFrame
+end
+
+--// CREATE EFFECT PART
+
+local function createEffectPart(position, direction, name)
+    local part = Instance.new("Part")
+
+    part.Name = name
+
+    part.Size = Vector3.new(0.05, 0.05, 0.05)
+
+    part.Transparency = 1
+
+    part.Anchored = true
+
+    part.CanCollide = false
+    part.CanTouch = false
+    part.CanQuery = false
+
+    part.CastShadow = false
+
+    if direction.Magnitude < 0.001 then
+        direction = Vector3.new(0, 0, -1)
+    end
+
+    part.CFrame = CFrame.lookAt(
+        position,
+        position + direction.Unit
+    )
+
+    part.Parent = endpointFolder
+
+    return part
+end
+
+--// BLUE MUZZLE FLASH
+
+local function createMuzzleFlash(bullet)
+    if not MUZZLE_FLASH_ENABLED
+        or not isBulletEligible(bullet) then
+        return
+    end
+
+    local emissionCFrame = getBulletEmissionCFrame(bullet)
+
+    local flashPart = createEffectPart(
+        emissionCFrame.Position,
+        emissionCFrame.LookVector,
+        "MultiWeaponBlueMuzzleFlash"
+    )
+
+    local attachment = Instance.new("Attachment")
+
+    attachment.Name = "MultiWeaponMuzzleFlashAttachment"
+    attachment.Parent = flashPart
+
+    local emitter = Instance.new("ParticleEmitter")
+
+    emitter.Name = "MultiWeaponMuzzleFlashParticles"
+
+    emitter.Texture = MUZZLE_FLASH_TEXTURE
+
+    emitter.Color = MUZZLE_FLASH_COLOR
+
+    emitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.75),
+        NumberSequenceKeypoint.new(0.3, 0.5),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+
+    emitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0),
+        NumberSequenceKeypoint.new(0.45, 0.1),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+
+    emitter.Lifetime = NumberRange.new(0.08, 0.16)
+
+    emitter.Speed = NumberRange.new(5, 10)
+
+    emitter.SpreadAngle = Vector2.new(12, 12)
+
+    emitter.EmissionDirection = Enum.NormalId.Front
+
+    emitter.Rotation = NumberRange.new(0, 360)
+    emitter.RotSpeed = NumberRange.new(-100, 100)
+
+    emitter.LightEmission = 1
+    emitter.LightInfluence = 0
+
+    emitter.Rate = 0
+    emitter.Enabled = false
+
+    emitter.Parent = attachment
+
+    emitter:Emit(MUZZLE_FLASH_COUNT)
+
+    local light = Instance.new("PointLight")
+
+    light.Name = "MultiWeaponMuzzleFlashLight"
+
+    light.Color = Color3.fromRGB(125, 195, 255)
+
+    light.Brightness = 5
+    light.Range = 12
+
+    light.Parent = attachment
+
+    TweenService:Create(
+        light,
+        TweenInfo.new(MUZZLE_FLASH_LIFETIME),
+        {
+            Brightness = 0,
+            Range = 0,
+        }
+    ):Play()
+
+    Debris:AddItem(
+        flashPart,
+        MUZZLE_FLASH_LIFETIME + 0.1
+    )
+end
+
+--// BINARY BURST
+
+local function createBinaryBurst(bullet)
+    if not BINARY_ENABLED
+        or not isBulletEligible(bullet) then
+        return
+    end
+
+    local emissionCFrame = getBulletEmissionCFrame(bullet)
+
+    local origin = emissionCFrame.Position
+
+    local forward = emissionCFrame.LookVector
+    local right = emissionCFrame.RightVector
+    local up = emissionCFrame.UpVector
+
+    for i = 1, BINARY_COUNT do
+        local numberPart = Instance.new("Part")
+
+        numberPart.Name = "MultiWeaponBinaryParticle"
+
+        numberPart.Size = Vector3.new(0.05, 0.05, 0.05)
+
+        numberPart.Transparency = 1
+
+        numberPart.Anchored = true
+
+        numberPart.CanCollide = false
+        numberPart.CanTouch = false
+        numberPart.CanQuery = false
+
+        numberPart.CastShadow = false
+
+        numberPart.Position = origin
+
+        numberPart.Parent = endpointFolder
+
+        local billboard = Instance.new("BillboardGui")
+
+        billboard.Name = "MultiWeaponBinaryBillboard"
+
+        billboard.Size = UDim2.fromOffset(
+            BINARY_LABEL_SIZE,
+            BINARY_LABEL_SIZE
+        )
+
+        billboard.AlwaysOnTop = false
+        billboard.LightInfluence = 0
+        billboard.MaxDistance = 250
+
+        billboard.Parent = numberPart
+
+        local label = Instance.new("TextLabel")
+
+        label.Name = "BinaryDigit"
+
+        label.Size = UDim2.fromScale(1, 1)
+
+        label.BackgroundTransparency = 1
+
+        label.Text = math.random(0, 1) == 1
+            and "+"
+            or "✦"
+
+        label.Font = Enum.Font.Code
+
+        label.TextSize = math.random(23, 31)
+
+        local colorChoice = math.random(1, 3)
+
+        if colorChoice == 1 then
+            label.TextColor3 = BINARY_COLOR_DARK
+
+        elseif colorChoice == 2 then
+            label.TextColor3 = BINARY_COLOR_BLACK
+
+        else
+            label.TextColor3 = BINARY_COLOR_WHITE
+        end
+
+        label.TextTransparency = 0
+
+        label.TextStrokeColor3 =
+            Color3.fromRGB(255, 255, 255)
+
+        label.TextStrokeTransparency = 0.2
+
+        label.Parent = billboard
+
+        local sideAmount =
+            (math.random() - 0.5) * BINARY_SPREAD
+
+        local verticalAmount =
+            (math.random() - 0.5) * BINARY_SPREAD
+
+        local direction = (
+            forward
+            + right * sideAmount
+            + up * verticalAmount
+        ).Unit
+
+        local burstDistance =
+            BINARY_START_SPEED * BINARY_BURST_TIME
+
+        local burstPosition =
+            origin + direction * burstDistance
+
+        local slowPosition =
+            burstPosition
+            + direction * BINARY_SLOW_DISTANCE
+            + up * ((math.random() - 0.5) * 0.35)
+            + right * ((math.random() - 0.5) * 0.35)
+
+        local burstTween = TweenService:Create(
+            numberPart,
+            TweenInfo.new(
+                BINARY_BURST_TIME,
+                Enum.EasingStyle.Linear
+            ),
+            {
+                Position = burstPosition,
+            }
+        )
+
+        local slowTween = TweenService:Create(
+            numberPart,
+            TweenInfo.new(
+                BINARY_SLOW_TIME,
+                Enum.EasingStyle.Quart,
+                Enum.EasingDirection.Out
+            ),
+            {
+                Position = slowPosition,
+            }
+        )
+
+        local fadeTween = TweenService:Create(
+            label,
+            TweenInfo.new(
+                BINARY_FADE_TIME,
+                Enum.EasingStyle.Linear
+            ),
+            {
+                TextTransparency = 1,
+                TextStrokeTransparency = 1,
+            }
+        )
+
+        burstTween:Play()
+
+        burstTween.Completed:Connect(function()
+            if not numberPart.Parent then
+                return
+            end
+
+            slowTween:Play()
+            fadeTween:Play()
+        end)
+
+        Debris:AddItem(
+            numberPart,
+            BINARY_BURST_TIME
+                + BINARY_SLOW_TIME
+                + BINARY_FADE_TIME
+                + 0.15
+        )
+    end
+end
+
+--// BULLET LIGHT
+
+local function createBulletLight(bullet)
+    if not BULLET_LIGHT_ENABLED
+        or not isBulletEligible(bullet) then
+        return nil
+    end
+
+    local attachment = Instance.new("Attachment")
+
+    attachment.Name = "MultiWeaponBulletLightAttachment"
+
+    attachment.Position = Vector3.new(
+        0,
+        0,
+        -bullet.Size.Z * 0.45
+    )
+
+    attachment.Parent = bullet
+
+    local light = Instance.new("PointLight")
+
+    light.Name = "MultiWeaponBulletLight"
+
+    light.Color = BULLET_LIGHT_COLOR
+
+    light.Brightness = BULLET_LIGHT_BRIGHTNESS
+    light.Range = BULLET_LIGHT_RANGE
+
+    light.Parent = attachment
+
+    return attachment
+end
+
+--// ENDPOINT SPARK
+
+local function createEndpointSpark(position, bullet)
+    -- FIX: Do not re-check bullet eligibility here.
+    -- The bullet may already have left Debris or be destroying.
+    if not SCRIPT_ENABLED
+        or not ENDPOINT_SPARK_ENABLED
+        or shuttingDown then
+        return
+    end
+
+    if typeof(position) ~= "Vector3" then
+        return
+    end
+
+    local sparkPart = Instance.new("Part")
+
+    sparkPart.Name = "MultiWeaponEndpointSpark"
+
+    sparkPart.Size = Vector3.new(0.1, 0.1, 0.1)
+
+    sparkPart.Transparency = 1
+
+    sparkPart.Anchored = true
+
+    sparkPart.CanCollide = false
+    sparkPart.CanTouch = false
+    sparkPart.CanQuery = false
+
+    sparkPart.CastShadow = false
+
+    sparkPart.Position = position
+
+    sparkPart.Parent = endpointFolder
+
+    local attachment = Instance.new("Attachment")
+
+    attachment.Name = "MultiWeaponSparkAttachment"
+    attachment.Parent = sparkPart
+
+    local emitter = Instance.new("ParticleEmitter")
+
+    emitter.Name = "MultiWeaponEndpointSparks"
+
+    emitter.Texture = ENDPOINT_SPARK_TEXTURE
+
+    emitter.Color = ENDPOINT_SPARK_COLOR
+    emitter.Size = ENDPOINT_SPARK_SIZE
+
+    emitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0),
+        NumberSequenceKeypoint.new(0.65, 0.15),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+
+    emitter.Lifetime = ENDPOINT_SPARK_LIFETIME
+    emitter.Speed = ENDPOINT_SPARK_SPEED
+
+    emitter.SpreadAngle = Vector2.new(180, 180)
+
+    emitter.EmissionDirection = Enum.NormalId.Top
+
+    emitter.Rotation = NumberRange.new(0, 360)
+    emitter.RotSpeed = NumberRange.new(-240, 240)
+
+    emitter.Drag = 4
+
+    emitter.Acceleration = Vector3.new(0, -8, 0)
+
+    emitter.LightEmission = 1
+    emitter.LightInfluence = 0
+
+    emitter.Rate = 0
+    emitter.Enabled = false
+
+    emitter.Parent = attachment
+
+    emitter:Emit(ENDPOINT_SPARK_COUNT)
+
+    Debris:AddItem(sparkPart, 1)
+end
+
+--// TRAIL ANCHORS
+
+local function createTrailAnchor(worldCFrame, name, localOffset)
+    local anchor = Instance.new("Part")
+
+    anchor.Name = name
+
+    anchor.Size = Vector3.new(0.05, 0.05, 0.05)
+
+    anchor.Transparency = 1
+
+    anchor.Anchored = true
+
+    anchor.CanCollide = false
+    anchor.CanTouch = false
+    anchor.CanQuery = false
+
+    anchor.CastShadow = false
+
+    anchor.CFrame = worldCFrame
+
+    anchor.Parent = endpointFolder
+
+    local attachment = Instance.new("Attachment")
+
+    attachment.Name = name .. "Attachment"
+
+    attachment.Position = localOffset or Vector3.zero
+
+    attachment.Parent = anchor
+
+    return {
+        Part = anchor,
+        Attachment = attachment,
+    }
+end
+
+--// BULLET TRAIL OFFSETS
+
+local function getBulletTrailOffsets(bullet)
+    local halfSize
+
+    if BULLET_TRAIL_AXIS == "Y" then
+        halfSize = bullet.Size.Y * 0.5
+
+        return
+            Vector3.new(0, -halfSize, 0),
+            Vector3.new(0, halfSize, 0)
+
+    elseif BULLET_TRAIL_AXIS == "Z" then
+        halfSize = bullet.Size.Z * 0.5
+
+        return
+            Vector3.new(0, 0, -halfSize),
+            Vector3.new(0, 0, halfSize)
+    end
+
+    halfSize = bullet.Size.X * 0.5
+
+    return
+        Vector3.new(-halfSize, 0, 0),
+        Vector3.new(halfSize, 0, 0)
+end
+
+--// CLONE BULLET TRAIL
+
+local function cloneBulletTrail(bullet, originalTrail)
+    if not bullet
+        or not originalTrail
+        or not isBulletEligible(bullet) then
+        return nil
+    end
+
+    if not originalTrail.Attachment0
+        or not originalTrail.Attachment1 then
+        return nil
+    end
+
+    local offset0, offset1 = getBulletTrailOffsets(bullet)
+
+    local anchor0 = createTrailAnchor(
+        bullet.CFrame,
+        "MultiWeaponTrailStart",
+        offset0
+    )
+
+    local anchor1 = createTrailAnchor(
+        bullet.CFrame,
+        "MultiWeaponTrailEnd",
+        offset1
+    )
+
+    local clone = Instance.new("Trail")
+
+    clone.Name = "MultiWeaponCyanBulletTrail"
+
+    clone.Attachment0 = anchor0.Attachment
+    clone.Attachment1 = anchor1.Attachment
+
+    clone.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, WHITE),
+        ColorSequenceKeypoint.new(0.3, CYAN),
+        ColorSequenceKeypoint.new(1, CYAN),
+    })
+
+    clone.WidthScale = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, BULLET_WIDTH_START),
+        NumberSequenceKeypoint.new(1, BULLET_WIDTH_END),
+    })
+
+    clone.Lifetime = math.max(
+        originalTrail.Lifetime * BULLET_LIFETIME_MULTIPLIER,
+        1.2
+    )
+
+    clone.LightEmission = 1
+    clone.LightInfluence = 0
+    clone.FaceCamera = true
+
+    clone.Enabled = STRAIGHT_TRAIL_VISIBLE
+
+    clone.Transparency = NumberSequence.new(
+        STRAIGHT_TRAIL_VISIBLE and 0 or 1
+    )
+
+    clone.Parent = endpointFolder
+
+    local originalWasEnabled = originalTrail.Enabled
+
+    originalTrail.Enabled = false
+
+    return {
+        Trail = clone,
+
+        Anchor0 = anchor0,
+        Anchor1 = anchor1,
+
+        Offset0 = offset0,
+        Offset1 = offset1,
+
+        OriginalWasEnabled = originalWasEnabled,
+        OriginalTrail = originalTrail,
+    }
+end
+
+--// LIGHTNING OBJECT POOL
+--// Reuses the same 3 point Parts, 3 Attachments and 2 Beams per segment.
+--// Geometry, colours, widths, beam settings and lifetime are unchanged.
+
+local lightningPool = {}
+local lightningPoolCount = 0
+
+local function createLightningPoolEntry()
+    local function makePoint()
+        local part = Instance.new("Part")
+
+        part.Name = "MultiWeaponLightningPoint"
+        part.Size = Vector3.new(0.05, 0.05, 0.05)
+        part.Transparency = 1
+        part.Anchored = true
+        part.CanCollide = false
+        part.CanTouch = false
+        part.CanQuery = false
+
+        local attachment = Instance.new("Attachment")
+        attachment.Parent = part
+
+        part.Parent = endpointFolder
+
+        return part, attachment
+    end
+
+    local part0, a0 = makePoint()
+    local part1, a1 = makePoint()
+    local part2, a2 = makePoint()
+
+    local function makeBeam(parent, attachment0, attachment1, width0, width1, reverse)
+        local beam = Instance.new("Beam")
+
+        beam.Name = "MultiWeaponLightningBeam"
+        beam.Attachment0 = attachment0
+        beam.Attachment1 = attachment1
+        beam.Width0 = width0
+        beam.Width1 = width1
+
+        if reverse then
+            beam.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, LIGHTNING_COLOR_B),
+                ColorSequenceKeypoint.new(1, LIGHTNING_COLOR_A),
+            })
+        else
+            beam.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, LIGHTNING_COLOR_A),
+                ColorSequenceKeypoint.new(1, LIGHTNING_COLOR_B),
+            })
+        end
+
+        beam.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.05),
+            NumberSequenceKeypoint.new(1, 0.3),
+        })
+
+        beam.LightEmission = 1
+        beam.LightInfluence = 0
+        beam.FaceCamera = true
+        beam.Segments = 8
+        beam.Enabled = false
+        beam.Parent = parent
+
+        return beam
+    end
+
+    local beam0 = makeBeam(
+        part0, a0, a1,
+        LIGHTNING_WIDTH,
+        LIGHTNING_WIDTH * 0.75,
+        false
+    )
+
+    local beam1 = makeBeam(
+        part1, a1, a2,
+        LIGHTNING_WIDTH * 0.75,
+        LIGHTNING_WIDTH * 0.25,
+        true
+    )
+
+    return {
+        Part0 = part0,
+        Part1 = part1,
+        Part2 = part2,
+        Beam0 = beam0,
+        Beam1 = beam1,
+        Busy = false,
+        Generation = 0,
+    }
+end
+
+local function acquireLightningPoolEntry()
+    for index = 1, lightningPoolCount do
+        local entry = lightningPool[index]
+
+        if not entry.Busy then
+            entry.Busy = true
+            entry.Generation += 1
+            return entry, entry.Generation
+        end
+    end
+
+    local entry = createLightningPoolEntry()
+    entry.Busy = true
+    entry.Generation = 1
+
+    lightningPoolCount += 1
+    lightningPool[lightningPoolCount] = entry
+
+    return entry, entry.Generation
+end
+
+local function releaseLightningPoolEntry(entry, generation)
+    if not entry
+        or not entry.Busy
+        or entry.Generation ~= generation then
+        return
+    end
+
+    -- The script may have been shut down and its endpoint folder destroyed.
+    if not entry.Beam0.Parent or not entry.Beam1.Parent then
+        entry.Busy = false
+        return
+    end
+
+    entry.Beam0.Enabled = false
+    entry.Beam1.Enabled = false
+    entry.Busy = false
+end
+
+--// LIGHTNING SEGMENT
+
+local function createLightningSegment(
+    startPosition,
+    endPosition,
+    sideOffset,
+    upOffset
+)
+    if not LIGHTNING_ENABLED or shuttingDown then
+        return
+    end
+
+    local direction = endPosition - startPosition
+
+    if direction.Magnitude < 0.01 then
+        return
+    end
+
+    local midpoint = (startPosition + endPosition) * 0.5
+    local forward = direction.Unit
+
+    local referenceUp = Vector3.new(0, 1, 0)
+
+    if math.abs(forward:Dot(referenceUp)) > 0.95 then
+        referenceUp = Vector3.new(1, 0, 0)
+    end
+
+    local right = forward:Cross(referenceUp).Unit
+    local up = right:Cross(forward).Unit
+
+    local curvedMidpoint =
+        midpoint
+        + right * sideOffset
+        + up * upOffset
+
+    local entry, generation = acquireLightningPoolEntry()
+
+    entry.Part0.CFrame = CFrame.new(startPosition)
+    entry.Part1.CFrame = CFrame.new(curvedMidpoint)
+    entry.Part2.CFrame = CFrame.new(endPosition)
+
+    entry.Beam0.Enabled = true
+    entry.Beam1.Enabled = true
+
+    task.delay(LIGHTNING_LIFETIME, function()
+        releaseLightningPoolEntry(entry, generation)
+    end)
+end
+
+--// LIGHTNING UPDATE
+
+local function updateLightning(data, currentPosition)
+    if not LIGHTNING_ENABLED then
+        return
+    end
+
+    if not data.LastLightningPosition then
+        data.LastLightningPosition = currentPosition
+        return
+    end
+
+    local now = os.clock()
+
+    if now - (data.LastLightningTime or 0)
+        < LIGHTNING_UPDATE_INTERVAL then
+        return
+    end
+
+    data.LastLightningTime = now
+
+    local startPosition = data.LastLightningPosition
+
+    local difference = currentPosition - startPosition
+
+    if difference.Magnitude < 0.08 then
+        return
+    end
+
+    local direction = difference.Unit
+
+    local referenceUp = Vector3.new(0, 1, 0)
+
+    if math.abs(direction:Dot(referenceUp)) > 0.95 then
+        referenceUp = Vector3.new(1, 0, 0)
+    end
+
+    local right = direction:Cross(referenceUp).Unit
+
+    for segment = 1, LIGHTNING_SEGMENTS do
+        local alpha0 =
+            (segment - 1) / LIGHTNING_SEGMENTS
+
+        local alpha1 =
+            segment / LIGHTNING_SEGMENTS
+
+        local segmentStart =
+            startPosition:Lerp(currentPosition, alpha0)
+
+        local segmentEnd =
+            startPosition:Lerp(currentPosition, alpha1)
+
+        local wave =
+            math.sin(
+                now * LIGHTNING_FREQUENCY
+                + segment * 2.4
+            )
+
+        local sideOffset =
+            wave * LIGHTNING_SIDE_AMPLITUDE
+
+        local upOffset =
+            math.cos(
+                now * LIGHTNING_FREQUENCY * 0.8
+                + segment * 1.8
+            ) * LIGHTNING_UP_AMPLITUDE
+
+        createLightningSegment(
+            segmentStart,
+            segmentEnd,
+            sideOffset,
+            upOffset
+        )
+    end
+
+    data.LastLightningPosition = currentPosition
+end
+
+--// FADE HELPERS
+
+local function fadeSequence(sequence, alpha)
+    local keypoints = {}
+
+    for _, point in ipairs(sequence.Keypoints) do
+        local value = point.Value
+            + ((1 - point.Value) * alpha)
+
+        keypoints[#keypoints + 1] =
+            NumberSequenceKeypoint.new(
+                point.Time,
+                math.clamp(value, 0, 1),
+                point.Envelope
+            )
+    end
+
+    return NumberSequence.new(keypoints)
+end
+
+--// FINISH BULLET
+
+local function finishBullet(data, emitSpark)
+    if not data or data.Finished then
+        return
+    end
+
+    data.Finished = true
+
+    disconnect(data.AncestryConnection)
+    disconnect(data.DestroyingConnection)
+
+    local endpointPosition = data.LastPosition
+
+    if data.Bullet and data.Bullet.Parent then
+        endpointPosition = data.Bullet.Position
+    end
+
+    -- FIX: Use the cached endpoint position.
+    -- Do not require the bullet to remain eligible here.
+    if emitSpark ~= false
+        and typeof(endpointPosition) == "Vector3" then
+
+        createEndpointSpark(
+            endpointPosition,
+            data.Bullet
+        )
+    end
+
+    if data.Light and data.Light.Parent then
+        data.Light:Destroy()
+    end
+
+    task.spawn(function()
+        local trail = data.Clone
+
+        if trail and trail.Parent then
+            local originalTransparency = trail.Transparency
+
+            local start = os.clock()
+
+            while not shuttingDown
+                and trail.Parent do
+
+                local alpha = math.clamp(
+                    (os.clock() - start) / BULLET_FADE_TIME,
+                    0,
+                    1
+                )
+
+                trail.Transparency = fadeSequence(
+                    originalTransparency,
+                    alpha
+                )
+
+                if alpha >= 1 then
+                    break
+                end
+
+                RunService.Heartbeat:Wait()
+            end
+
+            if trail.Parent then
+                trail:Destroy()
+            end
+        end
+
+        if data.Anchor0
+            and data.Anchor0.Part.Parent then
+
+            data.Anchor0.Part:Destroy()
+        end
+
+        if data.Anchor1
+            and data.Anchor1.Part.Parent then
+
+            data.Anchor1.Part:Destroy()
+        end
+
+        if data.OriginalTrail
+            and data.OriginalTrail.Parent then
+
+            data.OriginalTrail.Enabled =
+                data.OriginalWasEnabled
+        end
+
+        if activeBullets[data.Bullet] == data then
+            activeBullets[data.Bullet] = nil
+        end
+    end)
+end
+
+--// FIND ORIGINAL BULLET TRAIL
+
+local function findOriginalBulletTrail(bullet)
+    if not isAlive(bullet) then
+        return nil
+    end
+
+    for _, object in ipairs(bullet:GetDescendants()) do
+        if object:IsA("Trail")
+            and object.Name ~= "MultiWeaponCyanBulletTrail"
+            and object.Attachment0
+            and object.Attachment1 then
+
+            return object
+        end
+    end
+
+    return nil
+end
+
+--// PROCESS BULLET VISUALS ONCE
+
+local function processBulletVisuals(bullet, data)
+    if data.VisualsCreated then
+        return
+    end
+
+    data.VisualsCreated = true
+
+    createMuzzleFlash(bullet)
+    createBinaryBurst(bullet)
+
+    data.Light = createBulletLight(bullet)
+
+    debugPrint(
+        "Bullet visuals created:",
+        bullet:GetFullName()
+    )
+end
+
+--// PROCESS BULLET TRAIL
+
+local function processBullet(bullet)
+    if not isBulletEligible(bullet) then
+        return false
+    end
+
+    if activeBullets[bullet] then
+        return true
+    end
+
+    local originalTrail = findOriginalBulletTrail(bullet)
+
+    if not originalTrail then
+        return false
+    end
+
+    local cloned = cloneBulletTrail(
+        bullet,
+        originalTrail
+    )
+
+    if not cloned then
+        return false
+    end
+
+    local data = {
+        Bullet = bullet,
+
+        OriginalTrail = originalTrail,
+        OriginalWasEnabled = cloned.OriginalWasEnabled,
+
+        Clone = cloned.Trail,
+
+        Anchor0 = cloned.Anchor0,
+        Anchor1 = cloned.Anchor1,
+
+        Offset0 = cloned.Offset0,
+        Offset1 = cloned.Offset1,
+
+        LastPosition = bullet.Position,
+        LastLightningPosition = bullet.Position,
+
+        LastLightningTime = 0,
+
+        StationarySince = nil,
+
+        VisualsCreated = false,
+
+        Finished = false,
+    }
+
+    activeBullets[bullet] = data
+
+    processBulletVisuals(bullet, data)
+
+    data.AncestryConnection =
+        bullet.AncestryChanged:Connect(function()
+            if not isInDebris(bullet) then
+                finishBullet(data)
+            end
+        end)
+
+    -- FIX: Allow endpoint sparks when the bullet is destroyed.
+    data.DestroyingConnection =
+        bullet.Destroying:Connect(function()
+            finishBullet(data)
+        end)
+
+    debugPrint(
+        "OWN BULLET DETECTED:",
+        bullet:GetFullName()
+    )
+
+    return true
+end
+
+--// BULLET QUEUE
+
+local function queueBullet(bullet)
+    if not SCRIPT_ENABLED
+        or shuttingDown
+        or not BULLET_TRAIL_ENABLED
+        or not myHeldWhitelistWeapon then
+        return
+    end
+
+    if not bullet or not bullet:IsA("BasePart") then
+        return
+    end
+
+    if bullet.Name ~= "Bullet" then
+        return
+    end
+
+    if activeBullets[bullet]
+        or pendingBullets[bullet] then
+        return
+    end
+
+    if not isInDebris(bullet) then
+        return
+    end
+
+    if not isMyBullet(bullet) then
+        return
+    end
+
+    local myGeneration = toggleGeneration
+    pendingBullets[bullet] = myGeneration
+
+    task.spawn(function()
+        local started = os.clock()
+
+        while not shuttingDown
+            and SCRIPT_ENABLED
+            and myGeneration == toggleGeneration do
+
+            if not myHeldWhitelistWeapon then
+                break
+            end
+
+            if not isAlive(bullet)
+                or not isInDebris(bullet) then
+                break
+            end
+
+            if activeBullets[bullet] then
+                break
+            end
+
+            if processBullet(bullet) then
+                break
+            end
+
+            if os.clock() - started
+                >= BULLET_SETUP_RETRY_TIME then
+                break
+            end
+
+            task.wait(BULLET_SETUP_RETRY_INTERVAL)
+        end
+
+        if pendingBullets[bullet] == myGeneration then
+            pendingBullets[bullet] = nil
+        end
+    end)
+end
+
+--// FIND BULLET ANCESTOR
+
+local function findBulletAncestor(instance)
+    local current = instance
+
+    while current and current ~= DEBRIS_FOLDER do
+        if current:IsA("BasePart")
+            and current.Name == "Bullet" then
+
+            return current
+        end
+
+        current = current.Parent
+    end
+
+    return nil
+end
+
+--// IMMEDIATE BULLET DETECTION
+
+connections[#connections + 1] =
+    DEBRIS_FOLDER.DescendantAdded:Connect(function(instance)
+
+        if not SCRIPT_ENABLED
+            or shuttingDown
+            or not myHeldWhitelistWeapon then
+            return
+        end
+
+        if instance:IsA("BasePart")
+            and instance.Name == "Bullet" then
+
+            queueBullet(instance)
+            return
+        end
+
+        local bullet = findBulletAncestor(instance)
+
+        if bullet then
+            queueBullet(bullet)
+        end
+    end)
+
+--// BACKUP BULLET SCAN
+
+local function scanBullets()
+    if not SCRIPT_ENABLED
+        or shuttingDown
+        or not BULLET_TRAIL_ENABLED
+        or not myHeldWhitelistWeapon then
+        return
+    end
+
+    for _, object in ipairs(DEBRIS_FOLDER:GetDescendants()) do
+        if object:IsA("BasePart")
+            and object.Name == "Bullet"
+            and isBulletEligible(object) then
+
+            queueBullet(object)
+        end
+    end
+end
+
+--// UPDATE BULLET
+
+local function updateBullet(data)
+    if not SCRIPT_ENABLED
+        or not data
+        or data.Finished then
+        return
+    end
+
+    local bullet = data.Bullet
+
+    if not isAlive(bullet) then
+        finishBullet(data, false)
+        return
+    end
+
+    if not isBulletEligible(bullet) then
+        finishBullet(data, false)
+        return
+    end
+
+    local bulletCFrame = bullet.CFrame
+
+    if data.Anchor0 and data.Anchor0.Part.Parent then
+        data.Anchor0.Part.CFrame = bulletCFrame
+    end
+
+    if data.Anchor1 and data.Anchor1.Part.Parent then
+        data.Anchor1.Part.CFrame = bulletCFrame
+    end
+
+    local currentPosition = bullet.Position
+
+    updateLightning(data, currentPosition)
+
+    local difference =
+        currentPosition - data.LastPosition
+
+    local movementSquared =
+        difference:Dot(difference)
+
+    if movementSquared > BULLET_STOP_THRESHOLD_SQUARED then
+        data.StationarySince = nil
+    else
+        if not data.StationarySince then
+            data.StationarySince = os.clock()
+        end
+
+        if os.clock() - data.StationarySince
+            >= BULLET_STOP_CONFIRM_TIME then
+
+            finishBullet(data)
+            return
+        end
+    end
+
+    data.LastPosition = currentPosition
+end
+
+--// ORIGINAL TEXTURE ANIMATION
+
+local function updateTextures(dt)
+    if not SCRIPT_ENABLED then
+        return
+    end
+
+    animationClock += dt
+
+    textureOffset = (
+        textureOffset + MOVE_SPEED * dt * 60
+    ) % (TEXTURE_OFFSET_LIMIT + 1)
+
+    local waveOffset =
+        math.sin(animationClock * WAVE_SPEED)
+        * WAVE_AMPLITUDE
+
+    local pulse = (
+        math.sin(
+            (animationClock / TEXTURE_PULSE_DURATION)
+            * math.pi * 2
+        ) + 1
+    ) / 2
+
+    local currentColor =
+        TEXTURE_COLOR_A:Lerp(
+            TEXTURE_COLOR_B,
+            pulse
+        )
+
+    for part, data in pairs(activeParts) do
+        if not isAlive(part) then
+            activeParts[part] = nil
+            continue
+        end
+
+        for _, texture in ipairs(data.Textures) do
+            if isAlive(texture) then
+                texture.OffsetStudsU = textureOffset
+                texture.OffsetStudsV = waveOffset
+
+                texture.Color3 = currentColor
+
+                texture.Transparency =
+                    TEXTURE_TRANSPARENCY
+            end
+        end
+    end
+end
+
+--// TOGGLE GUI
+
+local playerGui =
+    LocalPlayer:WaitForChild("PlayerGui")
+
+local oldGui =
+    playerGui:FindFirstChild("MultiWeaponFXToggle")
+
+if oldGui then
+    oldGui:Destroy()
+end
+
+local toggleGui = Instance.new("ScreenGui")
+
+toggleGui.Name = "MultiWeaponFXToggle"
+
+toggleGui.ResetOnSpawn = false
+toggleGui.DisplayOrder = 999999
+
+toggleGui.ZIndexBehavior =
+    Enum.ZIndexBehavior.Sibling
+
+toggleGui.Parent = playerGui
+
+local function createToggleButton(name, text, yOffset)
+    local button = Instance.new("TextButton")
+
+    button.Name = name
+
+    button.Size = UDim2.fromOffset(124, 38)
+
+    button.Position = UDim2.new(
+        0,
+        13,
+        0.5,
+        yOffset
+    )
+
+    button.AnchorPoint =
+        Vector2.new(0, 0.5)
+
+    button.BackgroundColor3 =
+        Color3.fromRGB(20, 25, 30)
+
+    button.BorderSizePixel = 0
+
+    button.Text = text
+
+    button.TextColor3 =
+        Color3.fromRGB(255, 255, 255)
+
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamBold
+
+    button.AutoButtonColor = false
+    button.Active = true
+
+    button.Parent = toggleGui
+
+    local corner = Instance.new("UICorner")
+
+    corner.CornerRadius = UDim.new(0, 9)
+    corner.Parent = button
+
+    local stroke = Instance.new("UIStroke")
+
+    stroke.Thickness = 1
+    stroke.Transparency = 0.2
+
+    stroke.Parent = button
+
+    return button, stroke
+end
+
+local masterButton, masterStroke =
+    createToggleButton(
+        "MasterToggle",
+        "ShatteredRealms: ON",
+        0
+    )
+
+--// UPDATE GUI VISUALS
+
+local function updateToggleVisuals()
+    if SCRIPT_ENABLED then
+        masterButton.Text = "ShatteredRealms: ON"
+
+        masterButton.TextColor3 =
+            Color3.fromRGB(120, 255, 170)
+
+        masterButton.BackgroundColor3 =
+            Color3.fromRGB(20, 35, 30)
+
+        masterStroke.Color =
+            Color3.fromRGB(75, 190, 125)
+    else
+        masterButton.Text = "ShatteredRealms: OFF"
+
+        masterButton.TextColor3 =
+            Color3.fromRGB(255, 125, 125)
+
+        masterButton.BackgroundColor3 =
+            Color3.fromRGB(35, 23, 23)
+
+        masterStroke.Color =
+            Color3.fromRGB(190, 75, 75)
+    end
+
+    masterButton.Active = not shuttingDown
+end
+
+--// CLEAR BULLET EFFECTS
+
+local function clearBulletEffects(bullet, data)
+    disconnect(data.AncestryConnection)
+    disconnect(data.DestroyingConnection)
+
+    if data.OriginalTrail
+        and data.OriginalTrail.Parent then
+
+        data.OriginalTrail.Enabled =
+            data.OriginalWasEnabled
+    end
+
+    if data.Light and data.Light.Parent then
+        data.Light:Destroy()
+    end
+
+    if data.Clone and data.Clone.Parent then
+        data.Clone:Destroy()
+    end
+
+    if data.Anchor0 and data.Anchor0.Part.Parent then
+        data.Anchor0.Part:Destroy()
+    end
+
+    if data.Anchor1 and data.Anchor1.Part.Parent then
+        data.Anchor1.Part:Destroy()
+    end
+
+    activeBullets[bullet] = nil
+end
+
+--// MASTER TOGGLE
+
+local function setScriptEnabled(state)
+    if shuttingDown then
+        return
+    end
+
+    SCRIPT_ENABLED = state
+
+    updateToggleVisuals()
+
+    if not SCRIPT_ENABLED then
+        toggleGeneration += 1
+
+        for gun in pairs(activeGuns) do
+            removeGun(gun)
+        end
+
+        for part in pairs(activeParts) do
+            removeTextures(part)
+        end
+
+        for bullet, data in pairs(activeBullets) do
+            clearBulletEffects(bullet, data)
+        end
+
+        myHeldWhitelistWeapon = false
+        currentHeldWeapon = nil
+
+        table.clear(pendingBullets)
+
+        debugPrint("Master toggle OFF.")
+
+    else
+        refreshHeldWeaponState()
+
+        scanItems()
+        scanBullets()
+
+        debugPrint("Master toggle ON.")
+    end
+end
+
+masterButton.MouseButton1Click:Connect(function()
+    setScriptEnabled(not SCRIPT_ENABLED)
+end)
+
+updateToggleVisuals()
+
+--// CLEANUP
+
+local function cleanupAll()
+    if shuttingDown then
+        return
+    end
+
+    shuttingDown = true
+
+    toggleGeneration += 1
+
+    debugPrint("Cleaning up...")
+
+    for gun in pairs(activeGuns) do
+        removeGun(gun)
+    end
+
+    for part in pairs(activeParts) do
+        removeTextures(part)
+    end
+
+    for bullet, data in pairs(activeBullets) do
+        clearBulletEffects(bullet, data)
+    end
+
+    table.clear(pendingBullets)
+
+    for _, connection in ipairs(connections) do
+        disconnect(connection)
+    end
+
+    table.clear(connections)
+
+    if toggleGui and toggleGui.Parent then
+        toggleGui:Destroy()
+    end
+
+    if endpointFolder and endpointFolder.Parent then
+        endpointFolder:Destroy()
+    end
+
+    debugPrint("Cleanup complete.")
+end
+
+--// MAIN LOOP
+
+connections[#connections + 1] =
+    RunService.Heartbeat:Connect(function(dt)
+
+        if shuttingDown or not SCRIPT_ENABLED then
+            return
+        end
+
+        updateTextures(dt)
+
+        itemScanClock += dt
+        bulletScanClock += dt
+        heldWeaponScanClock += dt
+
+        if heldWeaponScanClock >= HELD_WEAPON_SCAN_INTERVAL then
+            heldWeaponScanClock %=
+                HELD_WEAPON_SCAN_INTERVAL
+
+            refreshHeldWeaponState()
+        end
+
+        if itemScanClock >= 0.3 then
+            itemScanClock %= 0.3
+
+            scanItems()
+        end
+
+        if bulletScanClock >= BULLET_SCAN_INTERVAL then
+            bulletScanClock %= BULLET_SCAN_INTERVAL
+
+            scanBullets()
+        end
+
+        for _, data in pairs(activeBullets) do
+            updateBullet(data)
+        end
+    end)
+
+--// SCRIPT DESTROYING
+
+pcall(function()
+    connections[#connections + 1] =
+        script.Destroying:Connect(cleanupAll)
+end)
+
+--// INITIAL SCAN
+
+task.spawn(function()
+    task.wait(0.2)
+
+    if not shuttingDown and SCRIPT_ENABLED then
+        refreshHeldWeaponState()
+
+        scanItems()
+        scanBullets()
+    end
+end)
+
+--// LOADED
+
+debugPrint("========================================")
+
+debugPrint("MULTI-WEAPON CYAN FX LOADED")
+
+debugPrint("Weapon skin:", TEXTURE_ID)
+debugPrint("Weapon skin colors: ORIGINAL CYAN")
+
+debugPrint("Muzzle flash:", MUZZLE_FLASH_TEXTURE)
+
+debugPrint("Straight trail: INVISIBLE")
+debugPrint("Lightning: ZIGZAG ONLY")
+
+debugPrint("Binary: DARK GREEN / BLACK / WHITE / RGB")
+debugPrint("Binary spread: REDUCED")
+debugPrint("Binary digit size: INCREASED")
+
+debugPrint("Endpoint tracking: ENABLED")
+debugPrint("Endpoint sparks: ENABLED")
+
+debugPrint("Holster detection: ENABLED")
+debugPrint("Bullet ownership: ENABLED")
+
+debugPrint("========================================")
